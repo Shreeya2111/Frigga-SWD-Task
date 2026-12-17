@@ -2,7 +2,7 @@
 
 ## Running the backend
 
-Needs Node 18.11 or newer and a MongoDB database.
+Needs Node 20.19 or newer and a MongoDB database.
 
 ```sh
 cd server
@@ -23,4 +23,8 @@ npm test               # no database needed
 Status moves one step at a time: Open → Investigating → Fixed → Verified.
 Fixed requires `rootCause` and `fixNote`; Verified also requires `testNote`.
 
-There is no login, and any website can call the API, so do not host it publicly as it is.
+## Known limitations
+
+- There is no login yet. FixTrail is designed to run locally for this assessment, and authentication would be the first addition before public deployment.
+- CORS accepts requests from any origin, which should be restricted to the frontend's address in production.
+- A bug cannot be reopened once its status has moved forward.
