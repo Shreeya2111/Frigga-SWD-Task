@@ -24,6 +24,18 @@ npm test               # no database needed
 Status moves one step at a time: Open → Investigating → Fixed → Verified.
 Fixed requires `rootCause` and `fixNote`; Verified also requires `testNote`.
 
+## Running the frontend
+
+Needs Node 20.19 or newer. Start the backend first, then in a second terminal:
+
+```sh
+cd client
+npm install
+npm run dev            # http://localhost:5173
+```
+
+The app calls `http://localhost:5000/api`. To use another address, copy `.env.example` to `.env`, set `VITE_API_URL`, and restart. `npm run build` writes the production files to `client/dist`.
+
 ## Known limitations
 
 - There is no login yet. FixTrail is designed to run locally for this assessment, and authentication would be the first addition before public deployment.

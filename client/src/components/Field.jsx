@@ -1,0 +1,10 @@
+// A labelled input with the server's message for that field underneath
+export default function Field({ label, error, children }) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      {children}
+      {error && <small className="field-error">{error}</small>}
+    </label>
+  );
+}
