@@ -90,6 +90,46 @@ test('Verified requires testNote, and notes cannot be blanked', async () => {
   assert.strictEqual(ok.status, 200);
 });
 
+// Stand-in for Bug.find(...).sort(...).select(...)
+function stubFind(t, results) {
+  return t.mock.method(Bug, 'find', () => ({ sort: () => ({ select: async () => results }) }));
+}
+
+test('similar returns matches from other Fixed and Verified bugs', async (t) => {
+  stored.errorMessage = 'Cannot read property name of undefined';
+  const find = stubFind(t, [
+    {
+      _id: '507f1f77bcf86cd799439012',
+      title: 'Old crash',
+      errorMessage: 'cannot read property id of undefined',
+      rootCause: 'r',
+      fixNote: 'f',
+    },
+  ]);
+
+  const res = await send('GET', `/${ID}/similar`);
+  assert.strictEqual(res.status, 200);
+  assert.deepStrictEqual(res.body, [
+    { _id: '507f1f77bcf86cd799439012', title: 'Old crash', score: 5 / 7, rootCause: 'r', fixNote: 'f' },
+  ]);
+
+  const [filter] = find.mock.calls[0].arguments;
+  assert.strictEqual(String(filter._id.$ne), ID);
+  assert.deepStrictEqual(filter.status, { $in: ['Fixed', 'Verified'] });
+});
+
+test('similar is empty without an errorMessage, and checks the id', async (t) => {
+  const find = stubFind(t, []);
+
+  const empty = await send('GET', `/${ID}/similar`);
+  assert.deepStrictEqual(empty, { status: 200, body: [] });
+  assert.strictEqual(find.mock.callCount(), 0);
+
+  assert.strictEqual((await send('GET', '/123/similar')).status, 400);
+  stored = null;
+  assert.strictEqual((await send('GET', `/${ID}/similar`)).status, 404);
+});
+
 test('bad requests get a clear error', async () => {
   assert.strictEqual((await send('PATCH', '/123', {})).status, 400);
   assert.strictEqual((await send('PATCH', `/${ID}`, '{bad json')).status, 400);

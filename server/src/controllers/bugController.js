@@ -2,6 +2,7 @@
 // so no try/catch is needed here.
 const { Bug, STATUSES } = require('../models/Bug');
 const HttpError = require('../middleware/HttpError');
+const { findSimilar } = require('../utils/similarity');
 
 // The only fields a client may set. fixedAt and timestamps are set by the server.
 const EDITABLE_FIELDS = [
@@ -59,6 +60,19 @@ async function getBug(req, res) {
   res.json(bug);
 }
 
+// GET /api/bugs/:id/similar
+async function similarBugs(req, res) {
+  const bug = await findBugOr404(req.params.id);
+  if (!bug.errorMessage) return res.json([]);
+
+  // Only bugs that already have a solution, not counting this one
+  const candidates = await Bug.find({ _id: { $ne: bug._id }, status: { $in: ['Fixed', 'Verified'] } })
+    .sort({ createdAt: -1 }) // equal scores then show the newest first
+    .select('title errorMessage rootCause fixNote');
+
+  res.json(findSimilar(bug, candidates));
+}
+
 // PATCH /api/bugs/:id
 async function updateBug(req, res) {
   const data = pickFields(req.body);
@@ -87,4 +101,4 @@ async function deleteBug(req, res) {
   res.status(204).end();
 }
 
-module.exports = { createBug, listBugs, getBug, updateBug, deleteBug };
+module.exports = { createBug, listBugs, getBug, similarBugs, updateBug, deleteBug };

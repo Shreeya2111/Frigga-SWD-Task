@@ -17,6 +17,7 @@ npm test               # no database needed
 | POST | `/api/bugs` | Create a bug (`title` and `description` required) |
 | GET | `/api/bugs?status=Open&severity=high` | List bugs, newest first; both filters optional |
 | GET | `/api/bugs/:id` | Get one bug |
+| GET | `/api/bugs/:id/similar` | Up to 3 Fixed or Verified bugs with a similar `errorMessage` (score 0.3 or higher) |
 | PATCH | `/api/bugs/:id` | Update some fields |
 | DELETE | `/api/bugs/:id` | Delete a bug |
 
