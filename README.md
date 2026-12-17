@@ -159,6 +159,9 @@ Because of that, these workflows were also checked by hand against MongoDB Atlas
 | Submit an empty report form | Rejected, with messages under title and description |
 | Look up similar bugs | Correct past bug returned with a score of 0.78 |
 | Compare the summary with the list | 2 open, 2 fixed and the average fix time all correct |
+| Filter by status and severity | Only matching bugs shown, summary unchanged |
+| Delete a bug | Asks for confirmation, then removes it |
+| Stop the server and refresh | "Cannot reach the server" with a retry button |
 
 ## AI development experience with Code0
 
